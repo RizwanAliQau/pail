@@ -629,10 +629,17 @@ class Anomaly_Insertion(object):
         #while (np.sum(mask_img)<=0.2*(np.max(mask_img.shape))):
             points = generate_points(initial_point, iterations, transformations)
             x_vals, y_vals          = zip(*points)
-            plt.scatter(x_vals, y_vals, s=1, c='green')
-            plt.axis('off')
-            fig             = plt.gcf() 
-            frac_img        = cv2.resize(cv2.cvtColor(np.asarray(fig2img(fig)),cv2.COLOR_BGR2GRAY),(np.asarray(image).shape[0],np.asarray(image).shape[1]))            
+            # Draw on a new figure and close it after rendering. Drawing on
+            # plt.gcf() without clearing it added every call's points to the
+            # same figure, so masks grew call after call and time/memory rose.
+            fig             = plt.figure()
+            try:
+                ax          = fig.gca()
+                ax.scatter(x_vals, y_vals, s=1, c='green')
+                ax.axis('off')
+                frac_img    = cv2.resize(cv2.cvtColor(np.asarray(fig2img(fig)),cv2.COLOR_BGR2GRAY),(np.asarray(image).shape[0],np.asarray(image).shape[1]))
+            finally:
+                plt.close(fig)
             mask_img        =   np.copy(frac_img<255)
             
             img             =   np.asarray(anom_source_img).copy()
